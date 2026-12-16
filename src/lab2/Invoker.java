@@ -36,6 +36,20 @@ public class Invoker {
 
     try {
         return t.getDeclaredConstructor().newInstance();
+    } catch (NoSuchMethodException ignored) {
+    } catch (Exception e) {
+        throw new IllegalStateException("Cannot create value for type " + t.getName(), e);
+    }
+
+    try {
+        java.lang.reflect.Constructor<?> ctor = t.getDeclaredConstructors()[0];
+        ctor.setAccessible(true);
+        Class<?>[] paramTypes = ctor.getParameterTypes();
+        Object[] args = new Object[paramTypes.length];
+        for (int i = 0; i < paramTypes.length; i++) {
+            args[i] = defaultValue(paramTypes[i]);
+        }
+        return ctor.newInstance(args);
     } catch (Exception e) {
         throw new IllegalStateException("Cannot create value for type " + t.getName(), e);
     }
